@@ -1,0 +1,24 @@
+name: minibazzar
+
+services:
+  app:
+    build: .
+    ports:
+      - "${PORT}:3000"
+    volumes:
+      - .:/app
+    env_file:
+      - .env
+    depends_on:
+      - redis
+
+  redis:
+    image: redis:alpine
+    container_name: redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+
+volumes:
+  redis-data:

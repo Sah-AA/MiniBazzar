@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Product Details – MiniBazzar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --accent: #c0392b;
+      --sidebar-border: #e8c4c0;
+      --header-border: #f0d5d0;
+      --card-border: #d4a8a3;
+      --footer-border: #e8c4c0;
+      --bg: #fafafa;
+      --sidebar-bg: #f5f0ef;
+      --text: #1a1a1a;
+      --muted: #888;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 17rem 1fr;
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      grid-template-areas:
+        "sidebar header"
+        "sidebar main"
+        "footer footer";
+    }
+
+    /* ── SIDEBAR ── */
+    .sidebar {
+      grid-area: sidebar;
+      background: var(--sidebar-bg);
+      border-right: 2px solid var(--sidebar-border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px 12px;
+      gap: 32px;
+      min-height: 100%;
+    }
+
+    .logo-box {
+      width: 110px; height: 56px;
+      border: 2px solid var(--accent);
+      border-radius: 6px;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Playfair Display', serif;
+      font-weight: 900; font-size: 15px;
+      color: var(--accent);
+    }
+
+    .sidebar-divider {
+      width: 80%; height: 2px;
+      background: var(--accent); border-radius: 2px;
+    }
+
+    .nav-links {
+      display: flex; flex-direction: column;
+      gap: 14px; width: 100%; align-items: center;
+    }
+
+    .nav-links a {
+      text-decoration: none; color: var(--muted);
+      font-size: 13px; font-weight: 500;
+      padding: 7px 16px; border-radius: 6px;
+      width: 100%; text-align: center;
+      border: 1.5px solid transparent;
+      transition: all 0.2s;
+    }
+
+    .nav-links a:hover, .nav-links a.active {
+      color: var(--accent);
+      border-color: var(--sidebar-border);
+      background: #fff;
+    }
+
+    /* ── HEADER ── */
+    header {
+      grid-area: header;
+      border-bottom: 2px solid var(--header-border);
+      padding: 14px 32px;
+      display: flex; align-items: center; justify-content: space-between;
+      background: #fff;
+    }
+
+    .welcome-text { font-size: 14px; color: var(--muted); }
+    .welcome-text span { color: var(--text); font-weight: 500; }
+    .header-actions { display: flex; align-items: center; gap: 16px; }
+    .bell { font-size: 20px; cursor: pointer; color: var(--muted); }
+    .bell:hover { color: var(--accent); }
+
+    .profile-btn {
+      width: 38px; height: 38px; border-radius: 50%;
+      background: var(--accent); color: #fff;
+      border: none; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+
+    /* ── MAIN ── */
+    main {
+      grid-area: main;
+      padding: 32px 40px;
+      min-height: 0;
+      overflow: auto;
+    }
+
+    /* ── BACK LINK ── */
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 24px;
+      transition: color 0.2s;
+    }
+    .back-link:hover { color: var(--accent); }
+
+    /* ── PRODUCT DETAIL CARD ── */
+    .detail-card {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 40px;
+      border: 2px solid var(--card-border);
+      border-radius: 12px;
+      background: #fff;
+      padding: 32px;
+    }
+
+    /* ── LEFT — IMAGE ── */
+    .product-image-box {
+      border: 2px solid var(--card-border);
+      border-radius: 10px;
+      background: var(--sidebar-bg);
+      height: 320px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    /* ── RIGHT — INFO ── */
+    .product-info {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .product-info-top {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .product-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.2;
+    }
+
+    .product-price {
+      font-size: 24px;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .product-price span {
+      font-size: 15px;
+      font-weight: 400;
+      color: var(--muted);
+      margin-right: 2px;
+    }
+
+    .product-stock {
+      font-size: 13px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .stock-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: #27ae60;
+      display: inline-block;
+    }
+
+    .divider {
+      width: 100%;
+      height: 1.5px;
+      background: var(--card-border);
+      border-radius: 2px;
+    }
+
+    .product-description {
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    /* ── QUANTITY ── */
+    .quantity-label {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+
+    .quantity-control {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .qty-btn {
+      width: 32px; height: 32px;
+      border: 2px solid var(--card-border);
+      border-radius: 6px;
+      background: #fff;
+      color: var(--text);
+      font-size: 16px;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.2s;
+    }
+    .qty-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+    .qty-value {
+      font-size: 16px;
+      font-weight: 600;
+      min-width: 24px;
+      text-align: center;
+    }
+
+    /* ── BUY BUTTON ── */
+    .buy-btn {
+      padding: 14px 32px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+      text-decoration: none;
+      text-align: center;
+      transition: opacity 0.2s;
+      display: block;
+      width: 100%;
+    }
+    .buy-btn:hover { opacity: 0.85; }
+
+    /* ── FOOTER ── */
+    footer {
+      grid-area: footer;
+      border-top: 2px solid var(--footer-border);
+      padding: 16px 32px; text-align: center;
+      font-size: 12px; color: var(--muted); background: #fff;
+    }
+  </style>
+</head>
+<body>
+
+  <aside class="sidebar">
+    <div class="logo-box">Logo</div>
+    <div class="sidebar-divider"></div>
+    <nav class="nav-links">
+      <a href="/">Home</a>
+      <a href="/products" class="active">Products</a>
+      <a href="/orders">Orders</a>
+      <a href="/profile">Profile</a>
+    </nav>
+  </aside>
+
+  <header>
+    <p class="welcome-text">Welcome back, <span>John Doe</span></p>
+    <div class="header-actions">
+      <span class="bell"><i class="fa-regular fa-bell"></i></span>
+      <button class="profile-btn">P</button>
+    </div>
+  </header>
+
+  <main>
+
+    <a href="/products" class="back-link">
+      <i class="fa-solid fa-arrow-left"></i> Back to Products
+    </a>
+
+    <div class="detail-card">
+
+      <!-- Left: Image -->
+      <div class="product-image-box">
+        [ Product Image ]
+      </div>
+
+      <!-- Right: Info -->
+      <div class="product-info">
+
+        <div class="product-info-top">
+          <h1 class="product-name"><%= data.name %></h1>
+
+          <p class="product-price"><span>INR</span><%=data.price %></p>
+
+          <p class="product-stock">
+            <span class="stock-dot"></span> <%=data.stock %> items in stock
+          </p>
+
+          <div class="divider"></div>
+
+          <p class="product-description">
+            Experience crystal-clear audio with our premium wireless headphones.
+            Featuring active noise cancellation, 30-hour battery life, and
+            ultra-comfortable ear cushions for all-day wear.
+          </p>
+        </div>
+
+        <div>
+          <p class="quantity-label">Quantity</p>
+          <div class="quantity-control">
+            <button class="qty-btn">−</button>
+            <span class="qty-value">1</span>
+            <button class="qty-btn">+</button>
+          </div>
+
+          <br/>
+
+          <a href="/orders/<%=data.id %>" class="buy-btn">Buy Now</a>
+        </div>
+
+      </div>
+    </div>
+
+  </main>
+
+  <footer>Footer of the design &nbsp;·&nbsp; © 2025 MiniBazzar</footer> 
+
+
+</body>
+</html>

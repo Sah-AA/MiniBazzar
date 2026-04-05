@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Order Summary – MiniBazzar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --accent: #c0392b;
+      --sidebar-border: #e8c4c0;
+      --header-border: #f0d5d0;
+      --card-border: #d4a8a3;
+      --footer-border: #e8c4c0;
+      --bg: #fafafa;
+      --sidebar-bg: #f5f0ef;
+      --text: #1a1a1a;
+      --muted: #888;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 17rem 1fr;
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      grid-template-areas:
+        "sidebar header"
+        "sidebar main"
+        "footer footer";
+    }
+
+    .sidebar {
+      grid-area: sidebar;
+      background: var(--sidebar-bg);
+      border-right: 2px solid var(--sidebar-border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px 12px;
+      gap: 32px;
+      min-height: 100%;
+    }
+
+    .logo-box {
+      width: 110px; height: 56px;
+      border: 2px solid var(--accent);
+      border-radius: 6px;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Playfair Display', serif;
+      font-weight: 900; font-size: 15px;
+      color: var(--accent);
+    }
+
+    .sidebar-divider { width: 80%; height: 2px; background: var(--accent); border-radius: 2px; }
+
+    .nav-links { display: flex; flex-direction: column; gap: 14px; width: 100%; align-items: center; }
+
+    .nav-links a {
+      text-decoration: none; color: var(--muted);
+      font-size: 13px; font-weight: 500;
+      padding: 7px 16px; border-radius: 6px;
+      width: 100%; text-align: center;
+      border: 1.5px solid transparent;
+      transition: all 0.2s;
+    }
+
+    .nav-links a:hover, .nav-links a.active {
+      color: var(--accent); border-color: var(--sidebar-border); background: #fff;
+    }
+
+    header {
+      grid-area: header;
+      border-bottom: 2px solid var(--header-border);
+      padding: 14px 32px;
+      display: flex; align-items: center; justify-content: space-between;
+      background: #fff;
+    }
+
+    .welcome-text { font-size: 14px; color: var(--muted); }
+    .welcome-text span { color: var(--text); font-weight: 500; }
+    .header-actions { display: flex; align-items: center; gap: 16px; }
+    .bell { font-size: 20px; cursor: pointer; color: var(--muted); }
+    .bell:hover { color: var(--accent); }
+
+    .profile-btn {
+      width: 38px; height: 38px; border-radius: 50%;
+      background: var(--accent); color: #fff;
+      border: none; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+
+    main { grid-area: main; padding: 32px 40px; min-height: 0; overflow: auto; }
+
+    .back-link {
+      display: inline-flex; align-items: center; gap: 6px;
+      text-decoration: none; color: var(--muted);
+      font-size: 13px; margin-bottom: 24px; transition: color 0.2s;
+    }
+    .back-link:hover { color: var(--accent); }
+
+    .page-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 32px; font-weight: 700; margin-bottom: 24px;
+    }
+
+    .order-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+
+    .card { border: 2px solid var(--card-border); border-radius: 12px; background: #fff; padding: 24px; }
+
+    .card-title {
+      font-size: 15px; font-weight: 600; color: var(--text);
+      margin-bottom: 20px; padding-bottom: 12px;
+      border-bottom: 1.5px solid var(--card-border);
+    }
+
+    .order-item {
+      display: flex; align-items: center; gap: 16px;
+      padding: 12px 0; border-bottom: 1.5px solid var(--sidebar-bg);
+    }
+    .order-item:last-child { border-bottom: none; }
+
+    .order-item-image {
+      width: 64px; height: 64px;
+      border: 2px solid var(--card-border); border-radius: 8px;
+      background: var(--sidebar-bg);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--muted); font-size: 10px; flex-shrink: 0;
+    }
+
+    .order-item-info { flex: 1; }
+
+    .order-item-name { font-size: 14px; font-weight: 500; color: var(--text); margin-bottom: 4px; }
+
+    .order-item-price { font-size: 15px; font-weight: 600; color: var(--text); flex-shrink: 0; }
+
+    .price-row {
+      display: flex; justify-content: space-between;
+      align-items: center; font-size: 13px; color: var(--muted); padding: 8px 0;
+    }
+
+    .price-row.total {
+      font-size: 16px; font-weight: 700; color: var(--text);
+      border-top: 1.5px solid var(--card-border);
+      margin-top: 8px; padding-top: 14px;
+    }
+    .price-row.total span:last-child { color: var(--accent); }
+
+    .form-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
+
+    .form-group label {
+      font-size: 12px; font-weight: 500; color: var(--muted);
+      letter-spacing: 0.4px; text-transform: uppercase;
+    }
+
+    .form-group input,
+    .form-group textarea {
+      padding: 10px 14px;
+      border: 1.5px solid var(--card-border); border-radius: 8px;
+      font-size: 14px; font-family: 'DM Sans', sans-serif;
+      color: var(--text); background: var(--bg);
+      outline: none; transition: border-color 0.2s; resize: none;
+    }
+
+    .form-group input:focus,
+    .form-group textarea:focus { border-color: var(--accent); }
+
+    .form-group textarea { height: 80px; }
+
+    .place-order-btn {
+      width: 100%; padding: 14px;
+      background: var(--accent); color: #fff;
+      border: none; border-radius: 10px;
+      font-size: 15px; font-weight: 500; cursor: pointer;
+      margin-top: 8px; transition: opacity 0.2s;
+      font-family: 'DM Sans', sans-serif;
+    }
+    .place-order-btn:hover { opacity: 0.85; }
+    .place-order-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    footer {
+      grid-area: footer;
+      border-top: 2px solid var(--footer-border);
+      padding: 16px 32px; text-align: center;
+      font-size: 12px; color: var(--muted); background: #fff;
+    }
+  </style>
+</head>
+<body>
+
+  <aside class="sidebar">
+    <div class="logo-box">Logo</div>
+    <div class="sidebar-divider"></div>
+    <nav class="nav-links">
+      <a href="/">Home</a>
+      <a href="/products">Products</a>
+      <a href="/orders" class="active">Orders</a>
+      <a href="/profile">Profile</a>
+    </nav>
+  </aside>
+
+  <header>
+    <p class="welcome-text">Welcome back, <span>John Doe</span></p>
+    <div class="header-actions">
+      <span class="bell"><i class="fa-regular fa-bell"></i></span>
+      <button class="profile-btn">P</button>
+    </div>
+  </header>
+
+  <main>
+
+    <a href="/products" class="back-link">
+      <i class="fa-solid fa-arrow-left"></i> Back to Products
+    </a>
+
+    <h1 class="page-title">Order Summary</h1>
+
+    <!-- Hidden inputs to carry EJS data into JS -->
+    <input type="hidden" id="productId"      value="<%= productId %>" />
+    <input type="hidden" id="productName"    value="<%= name %>" />
+    <input type="hidden" id="productPrice"   value="<%= price %>" />
+    <input type="hidden" id="deliveryCharge" value="<%= deliveryCharge %>" />
+    <input type="hidden" id="discount"       value="<%= discount %>" />
+    <input type="hidden" id="totalAmount"    value="<%= Total %>" />
+
+    <div class="order-layout">
+
+      <!-- LEFT: Order Item + Price breakdown -->
+      <div>
+        <div class="card" style="margin-bottom: 20px;">
+          <p class="card-title">Items in your order</p>
+          <div class="order-item">
+            <div class="order-item-image">IMG</div>
+            <div class="order-item-info">
+              <p class="order-item-name"><%= name %></p>
+            </div>
+            <p class="order-item-price">INR <%= price %></p>
+          </div>
+        </div>
+
+        <div class="card">
+          <p class="card-title">Price Details</p>
+          <div class="price-row">
+            <span>Product Price</span>
+            <span>INR <%= price %></span>
+          </div>
+          <div class="price-row">
+            <span>Delivery Charges</span>
+            <span>INR <%= deliveryCharge %></span>
+          </div>
+          <div class="price-row">
+            <span>Discount</span>
+            <span style="color: #27ae60;">− INR <%= discount %></span>
+          </div>
+          <div class="price-row total">
+            <span>Total Amount</span>
+            <span>INR <%= Total %></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: Customer Form -->
+      <div class="card">
+        <p class="card-title">Delivery Details</p>
+
+        <div class="form-group">
+          <label>Customer Name</label>
+          <input type="text" id="customerName" placeholder="Enter your full name" />
+        </div>
+
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" id="customerEmail" placeholder="Enter your email" />
+        </div>
+
+        <div class="form-group">
+          <label>Delivery Address</label>
+          <textarea id="deliveryAddress" placeholder="Enter your full delivery address"></textarea>
+        </div>
+
+        <button class="place-order-btn" id="placeOrderBtn">
+          Place Order &nbsp; <i class="fa-solid fa-arrow-right"></i>
+        </button>
+      </div>
+
+    </div>
+  </main>
+
+  <footer>Footer of the design &nbsp;·&nbsp; © 2025 MiniBazzar</footer>
+
+  <script>
+    const placeOrderBtn = document.getElementById('placeOrderBtn');
+
+    placeOrderBtn.addEventListener('click', async () => {
+
+      const customerName    = document.getElementById('customerName').value.trim();
+      const customerEmail   = document.getElementById('customerEmail').value.trim();
+      const deliveryAddress = document.getElementById('deliveryAddress').value.trim();
+
+      if (!customerName || !customerEmail || !deliveryAddress) {
+        alert('Please fill in all the details before placing the order.');
+        return;
+      }
+
+      const orderData = {
+        productId:      document.getElementById('productId').value,
+        productName:    document.getElementById('productName').value,
+        productPrice:   document.getElementById('productPrice').value,
+        deliveryCharge: document.getElementById('deliveryCharge').value,
+        discount:       document.getElementById('discount').value,
+        totalAmount:    document.getElementById('totalAmount').value,
+        customerName,
+        customerEmail,
+        deliveryAddress
+      };
+
+      try {
+        placeOrderBtn.disabled = true;
+        placeOrderBtn.textContent = 'Placing Order...';
+
+        const response = await fetch('/orders/create', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(orderData)
+        });
+
+        const result = await response.json();
+
+        if (response.ok) {
+          window.location.href = `/receipt/${result.orderId}`;
+        } else {
+          alert(result.message);
+          placeOrderBtn.disabled = false;
+          placeOrderBtn.innerHTML = 'Place Order &nbsp; <i class="fa-solid fa-arrow-right"></i>';
+        }
+
+      } catch (error) {
+        alert('Failed to place order. Please try again.');
+        placeOrderBtn.disabled = false;
+        placeOrderBtn.innerHTML = 'Place Order &nbsp; <i class="fa-solid fa-arrow-right"></i>';
+      }
+    });
+  </script>
+
+</body>
+</html>
